@@ -1,0 +1,13 @@
+name: fem-verified
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - fenics-dolfinx>=0.9
+  - gmsh
+  - numpy
+  - matplotlib
+  - pytest
+  - pip
+  - pip:
+      - -e .
