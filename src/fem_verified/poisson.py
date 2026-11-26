@@ -2,17 +2,16 @@
 
 We solve
 
-    -Δu = f        in Ω
-     u  = 0        on ∂Ω
+    -div(grad u) = f   in Omega
+    u = 0              on the boundary
 
 with the manufactured solution
 
-    u(x, y) = sin(w x) sin(w y),   f = 2 w² sin(w x) sin(w y).
+    u(x, y) = sin(w x) sin(w y),   f = 2 w^2 sin(w x) sin(w y).
 
 Since the exact solution is known, the discretization error can be measured
-directly and the observed convergence rate can be compared with the theory:
-for Lagrange elements of degree p, the L² error should decay like h^(p+1)
-and the H¹ seminorm error like h^p.
+directly and compared with the theory: for Lagrange elements of degree p the
+L2 error decays like h^(p+1) and the H1 seminorm error like h^p.
 """
 
 from __future__ import annotations
@@ -60,11 +59,10 @@ def _linear_problem(a, L, bc, prefix: str) -> fem.Function:
 
 
 def solve_poisson(mesh: Mesh, order: int, wave: float = np.pi) -> Solution:
-    """Solve the manufactured Poisson problem and return errors.
+    """Solve the manufactured Poisson problem and return the errors.
 
-    ``wave`` is the frequency of the manufactured solution. It must be an
-    integer multiple of π so that the solution vanishes on the boundary of
-    the unit square (wave = π) and of the L-shaped domain (wave = 2π).
+    ``wave`` must be an integer multiple of pi so that the solution vanishes
+    on the boundary: pi for the unit square, 2 pi for the L-shape.
     """
     V = fem.functionspace(mesh, ("Lagrange", order))
     trial = ufl.TrialFunction(V)
@@ -77,8 +75,9 @@ def solve_poisson(mesh: Mesh, order: int, wave: float = np.pi) -> Solution:
     a = ufl.inner(ufl.grad(trial), ufl.grad(test)) * ufl.dx
     L = ufl.inner(f, test) * ufl.dx
 
-    # Homogeneous Dirichlet on every exterior facet. No facet tags needed,
-    # which keeps the Gmsh case free of physical-group bookkeeping.
+    # Homogeneous Dirichlet on every exterior facet, so no facet tags are
+    # needed. The connectivity has to be computed first; exterior_facet_indices
+    # raises otherwise.
     fdim = mesh.topology.dim - 1
     mesh.topology.create_connectivity(fdim, mesh.topology.dim)
     facets = dmesh.exterior_facet_indices(mesh.topology)
@@ -87,10 +86,10 @@ def solve_poisson(mesh: Mesh, order: int, wave: float = np.pi) -> Solution:
 
     uh = _linear_problem(a, L, bc, prefix=f"poisson_{order}")
 
-    # Measure the error against the symbolic exact solution, evaluated at the
-    # quadrature points. Interpolating the exact solution into V first would
-    # compare u_h with its interpolant, which underestimates the error (the
-    # difference superconverges by one order).
+    # Compare u_h with the symbolic exact solution, not with its interpolant.
+    # Interpolating first would measure a superconvergent quantity and report
+    # rates one order too high. The quadrature degree is set explicitly so the
+    # sin terms are integrated accurately enough not to pollute the rate.
     error_measure = ufl.dx(
         domain=mesh, metadata={"quadrature_degree": 2 * order + 2}
     )

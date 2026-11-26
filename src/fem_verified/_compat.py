@@ -1,17 +1,16 @@
-"""Small compatibility shims for DOLFINx releases.
+"""Convert a Gmsh model into a DOLFINx mesh.
 
-FEniCSx reorganized its Gmsh I/O between 0.8 and 0.9 and again in 0.11:
-``dolfinx.io.gmshio`` became ``dolfinx.io.gmsh``, and ``model_to_mesh``
-returned a tuple in older releases and a ``MeshData`` object in newer ones.
-Supporting the variants keeps the project usable with both conda-forge
-packages and the official Docker images.
+FEniCSx moved its Gmsh I/O between 0.8 and 0.9 and changed the return type
+again in 0.11: dolfinx.io.gmshio became dolfinx.io.gmsh, and model_to_mesh
+started returning a MeshData object instead of a tuple. The conda-forge
+packages and the official Docker images are not always on the same release,
+so both are handled here.
 """
 
 from __future__ import annotations
 
 
 def gmsh_model_to_mesh(model, comm, gdim: int = 2):
-    """Convert a Gmsh model into a DOLFINx mesh, across API versions."""
     try:  # DOLFINx >= 0.9
         from dolfinx.io import gmsh as gmsh_io
     except ImportError:  # DOLFINx <= 0.8

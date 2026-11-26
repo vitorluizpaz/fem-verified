@@ -37,8 +37,8 @@ def run_convergence(
 ) -> list[Row]:
     """Solve on a sequence of uniformly refined meshes (h = 1/n).
 
-    Consecutive rows are compared pairwise: rate = log(e_prev / e) /
-    log(h_prev / h), which is the standard estimate of the observed order.
+    Each row is compared with the previous one: rate = log(e_prev / e) /
+    log(h_prev / h), the usual estimate of the observed order.
     """
     if start < 1:
         raise ValueError("start must be a positive integer")

@@ -18,7 +18,7 @@ def test_unit_square_area():
 
 
 def test_lshape_area():
-    """The L-shape is the unit square minus a quarter: area 3/4."""
+    """The L-shape is the unit square minus a quarter, so its area is 3/4."""
     mesh = get_case("lshape").mesh(8)
     assert _area(mesh) == pytest.approx(0.75)
 

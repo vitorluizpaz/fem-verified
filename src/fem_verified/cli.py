@@ -13,7 +13,7 @@ from fem_verified.poisson import solve_poisson
 
 
 def _format_rate(rate: float | None) -> str:
-    return "     —" if rate is None else f"{rate:6.2f}"
+    return "     -" if rate is None else f"{rate:6.2f}"
 
 
 def _print_rows(name: str, order: int, rows: list[Row]) -> None:
@@ -57,7 +57,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--output",
         type=Path,
         default=Path("results"),
-        help="directory for the XDMF file",
+        help="directory for the VTX/BP4 file",
     )
 
     converge = subparsers.add_parser(

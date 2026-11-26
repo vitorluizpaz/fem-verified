@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 
 from fem_verified.cases import get_case
@@ -17,10 +16,13 @@ def test_square_convergence_order(order, expected_l2, expected_h1):
     assert fitted_rate(rows, "error_h1") == pytest.approx(expected_h1, abs=0.15)
 
 
-def test_lshape_converges():
-    """The Gmsh-generated L-shape must solve and converge under refinement."""
+def test_lshape_convergence_order():
+    """The Gmsh L-shape must reach the same orders as the square.
+
+    The mesh is structured and the solution is smooth, so there is no reason
+    for the rates to be worse than on the unit square.
+    """
     rows = run_convergence(get_case("lshape"), order=1, start=8, levels=3)
 
-    assert rows[0].error_l2 > rows[-1].error_l2
-    assert rows[-1].rate_l2 is not None
-    assert rows[-1].rate_l2 > 1.5
+    assert fitted_rate(rows, "error_l2") == pytest.approx(2.0, abs=0.15)
+    assert fitted_rate(rows, "error_h1") == pytest.approx(1.0, abs=0.15)

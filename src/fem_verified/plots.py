@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 def plot_convergence(
     runs: list[tuple[str, int, list["Row"]]], path: Path
 ) -> Path:
-    """Plot measured errors against h, with theoretical reference slopes."""
+    """Plot measured errors against h, with the theoretical reference slope."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -22,25 +22,24 @@ def plot_convergence(
     colors = {1: "#2f6f9f", 2: "#b5443c"}
 
     for case_name, order, rows in runs:
-        color = colors.get(order, None)
+        color = colors.get(order)
         hs = [row.h for row in rows]
 
-        l2 = [row.error_l2 for row in rows]
-        h1 = [row.error_h1 for row in rows]
-        ax.loglog(hs, l2, "o-", color=color, label=f"P{order} · L² error")
         ax.loglog(
-            hs, h1, "s--", color=color, alpha=0.65, label=f"P{order} · H¹ error"
+            hs, [row.error_l2 for row in rows], "o-",
+            color=color, label=f"P{order}, L2 error",
+        )
+        ax.loglog(
+            hs, [row.error_h1 for row in rows], "s--",
+            color=color, alpha=0.65, label=f"P{order}, H1 error",
         )
 
+        # Reference slope anchored at the first measurement, so the plot shows
+        # the rate rather than an absolute prediction.
         anchor = rows[0].error_l2 / rows[0].h ** (order + 1)
-        ref = [anchor * h ** (order + 1) for h in hs]
         ax.loglog(
-            hs,
-            ref,
-            ":",
-            color=color,
-            alpha=0.45,
-            linewidth=1.2,
+            hs, [anchor * h ** (order + 1) for h in hs], ":",
+            color=color, alpha=0.45, linewidth=1.2,
             label=f"$h^{{{order + 1}}}$ reference",
         )
 
